@@ -26,6 +26,8 @@ class Interface:
         self.char_index = 0
     
     def main_UI_draw(self):
+        pyxel.cls(0)
+       
         pyxel.rect(14, 14, 228, 228, 5)
         pyxel.rect(18, 18, 220, 220, 12)
         pyxel.text(40, 25, 'SAVIOR OF ABYSSAL', 0)
@@ -40,10 +42,12 @@ class Interface:
         pyxel.text(179, 200, 'Hard', 0)
         
         self.display_character()
+        self.updating_cursor()
         
     def updating_cursor(self):
-        self.cursor_x = pyxel.mouse_x()
-        self.cursor_y = pyxel.mouse_y()
+        self.cursor_x = pyxel.mouse_x
+        self.cursor_y = pyxel.mouse_y
+        pyxel.circb(self.cursor_x,self.cursor_y,4, 8)
     
     def interaction_handler(self):
         x = self.cursor_x
@@ -58,11 +62,11 @@ class Interface:
                 self.hard_mode = True
     
     def display_character(self):
-        pyxel.load("res.pyxres")
+        pyxel.load("interface.pyxres")
         pyxel.image(0)
-        pyxel.blt(25, 125, 0, 0, 0, 16, 16, 12)
-        pyxel.blt(92, 125, 0, 16, 0, 16, 16, 12)
-        pyxel.blt(159, 125, 0, 32, 0, 16, 16, 12)
+        pyxel.blt(25, 125, 0, 0, 0, 16, 16, 12, 0, 3)
+        pyxel.blt(92, 125, 0, 16, 0, 16, 16, 12, 0, 3)
+        pyxel.blt(159, 125, 0, 32, 0, 16, 16, 12, 0, 3)
                 
                 
 Jeu()
