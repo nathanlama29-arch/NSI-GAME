@@ -5,6 +5,19 @@ import math
 import time
 from enum import Enum, auto
 
+class HealthBar:
+    def __init__(self, x, y, w, h):
+        self.x, self.y = x, y
+        self.w, self.h = w, h
+        self.current_w = w
+
+    def update(self, player):
+        self.current_w = int((self.w * player.HP)/100)
+
+    def draw(self, player):   
+        self.update(player) 
+        pyxel.rect(self.x, self.y, self.current_w, self.h, 11)
+        pyxel.rectb(self.x, self.y, self.w, self.h, 0)    
 class DialogBox:
     def __init__(self, x, y, w, h, texts):
         self.x, self.y = x, y
@@ -107,6 +120,7 @@ class GameState(Enum):
     MENU = auto()
     DIALOG = auto()
     PLAYING = auto()
+    DEAD = auto()
 
 class Game:
     def __init__(self):
@@ -134,18 +148,14 @@ class Game:
             """....""",
             """C'est vrai?? Tu voudrais bien ???""",
             """...""",
-            """C'est formidable merci beaucoup!! """,
-            """Je vais t'expliquer le principe : ..."""
+            """C'est formidable merci beaucoup!! Je vais t'expliquer le principe : ..."""
 ])
+        self.health_bar = HealthBar(10, 10, 75, 4)
         pyxel.run(self.update, self.draw)
 
     def update_menu(self):
         if self.state == GameState.MENU and pyxel.btnp(pyxel.KEY_RETURN):
             self.state = GameState.DIALOG
-
-    def update_dialog(self):
-        if self.state == GameState.DIALOG and pyxel.btnp(pyxel.KEY_SPACE):
-            pass
 
     def update_player(self):
         if pyxel.btn(pyxel.KEY_RIGHT) or pyxel.btn(pyxel.KEY_D):
@@ -166,6 +176,9 @@ class Game:
         self.camera_y = max(0, min(1544, position_camera))
         self.player.x = max(0, min(240, self.player.x))
         self.player.y = max(0, min(1778, self.player.y))
+
+        if self.player.HP <= 0:
+            self.state = GameState.DEAD
     
     def bounce_back(self, player, obj, distance=15):
         if obj.x < player.x:
@@ -184,14 +197,14 @@ class Game:
         # MINES
         for mine in self.mines:
             if self.detect_collision(self.player, mine):
-                self.player.HP -= 1
+                self.player.HP -= 5
                 self.bounce_back(self.player, mine)
                 mine.etat=2
 
         # FISH
         for fish in self.fishes:
             if self.detect_collision(self.player, fish):
-                self.player.HP -= 1
+                self.player.HP -= 5
                 self.bounce_back(self.player, fish)
                 fish.etat = 0
         
@@ -256,7 +269,7 @@ class Game:
 
         elif self.state == GameState.DIALOG:
             pyxel.cls(3)
-            pyxel.blt(50,40,0, 0, 24, 128, 150, 7)
+            pyxel.blt(50,50,0, 14, 24, 68, 140, 7)
             self.dialogue.draw()
             
         elif self.state == GameState.PLAYING:
@@ -265,7 +278,6 @@ class Game:
             
             # JOUEUR
             self.player.draw(self)
-            pyxel.text (0, 0,str(self.player.HP), 7)
 
             # MINES
             for mine in self.mines:
@@ -274,6 +286,13 @@ class Game:
             #ENNEMI
             for fish in self.fishes:
                 fish.draw(self.camera_y)
+
+            # BARRE DE VIE
+            self.health_bar.draw(self.player)
+
+        elif self.state == GameState.DEAD:
+            pyxel.cls(0)
+            pyxel.text(110, 100, "GAME OVER", 8)
         
 if __name__ == "__main__":
     Game()
